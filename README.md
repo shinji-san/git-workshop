@@ -65,7 +65,7 @@ Interactive desktop trainer for hands-on Git workshops: a **real Git console in 
 
 ## 📋 Requirements
 
-- **Node.js ≥ 22.12** and npm (required by Electron 42; pinned in `engines`).
+- **Node.js ≥ 22.12** and npm (required by Electron 45; pinned in `engines`).
 - A **C/C++ toolchain** for `node-pty` (built natively on install):
   - Linux: `build-essential`, `python3`.
   - macOS: Xcode Command Line Tools.

@@ -8,7 +8,7 @@ import { SettingsStore, ThemeSource, LocaleSource } from './settings';
 import { mainMessages, LANGUAGE_NAMES } from './i18n';
 import { uiMessages } from '../shared/i18n/ui';
 import { DEFAULT_LOCALE, UI_LOCALES, UiLocale, resolveUiLocale } from '../../core/i18n/Locale';
-import { Channels, RendererApi, TickBroadcast, Theme, CopyMenuEntry } from '../shared/ipc-contract';
+import { Channels, RendererApi, TickBroadcast, Theme, TerminalContextResult, CopyMenuEntry } from '../shared/ipc-contract';
 
 /**
  * Electron entry point. Owns the two windows (console + graph), the application menu and
@@ -427,12 +427,14 @@ function registerIpc(): void {
   // Native terminal context menu. xterm keeps its own selection (not the DOM's), so the
   // renderer passes the selected text in: Copy writes it to the clipboard here, Paste/Select-all
   // are returned for the renderer to apply via xterm. The popup callback resolves on dismissal.
+  // Paste resolves WITH the pending clipboard read (async since Electron 44): that settles the
+  // outcome right away, so the dismissal callback firing next cannot override it with {}.
   ipcMain.handle(Channels.terminalContextMenu, (e, selection: string) => {
     const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
-    return new Promise((resolve) => {
+    return new Promise<TerminalContextResult>((resolve) => {
       const menu = Menu.buildFromTemplate([
         { label: M().ctxCopy, enabled: selection.length > 0, click: () => { clipboard.writeText(selection); resolve({}); } },
-        { label: M().ctxPaste, click: () => resolve({ paste: clipboard.readText() }) },
+        { label: M().ctxPaste, click: () => resolve(clipboard.readText().then((paste) => ({ paste }))) },
         { type: 'separator' },
         { label: M().ctxSelectAll, click: () => resolve({ selectAll: true }) },
       ]);
