@@ -154,8 +154,8 @@ npm run dev          # launch the app (needs a desktop environment)
 | `zod`                              | validation of the exercise file format + type inference               |
 | `js-yaml`                          | parse the YAML exercises                                              |
 
-**Build/dev:** `electron-vite`, `vite`, `typescript`, `vitest`, `tsx`, `zod-to-json-schema`,
-`@resvg/resvg-js` (icon rasterization), `electron-builder`, `@types/*`.
+**Build/dev:** `electron-vite`, `vite`, `typescript`, `vitest`, `tsx`, `@resvg/resvg-js` (icon
+rasterization), `electron-builder`, `@types/*`.
 
 ---
 

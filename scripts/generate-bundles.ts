@@ -28,8 +28,8 @@ import { substituteDeep } from '../src/infrastructure/exercise/placeholders';
 import { canonicalLocale, languageOf } from '../src/core/i18n/Locale';
 
 // --- Declarative format of bundle.yaml -------------------------------------
-const FileMap = z.record(z.string()).refine((m) => Object.keys(m).length > 0, {
-  message: 'commit braucht mindestens eine Datei in `files`',
+const FileMap = z.record(z.string(), z.string()).refine((m) => Object.keys(m).length > 0, {
+  error: 'commit braucht mindestens eine Datei in `files`',
 });
 
 const OpSchema = z.union([
@@ -104,7 +104,7 @@ function buildBundle(id: string, spec: BundleSpec, outFile: string): void {
 }
 
 /** Parse + validate a YAML file with a Zod schema; reports issues with their path. */
-function readYaml<T>(file: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): T | undefined {
+function readYaml<T>(file: string, schema: z.ZodType<T>): T | undefined {
   const parsed = schema.safeParse(parseYaml(readFileSync(file, 'utf8')));
   if (!parsed.success) {
     console.error(`Ungueltige ${path.relative(process.cwd(), file)}:`);

@@ -9,12 +9,15 @@
  */
 import { writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import * as path from 'node:path';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { ExerciseStructureSchema, ExerciseTextsSchema } from '../src/infrastructure/exercise/schema';
 import { TEXTS_DIR } from '../src/infrastructure/exercise/FileExerciseRepository';
 
-const render = (schema: Parameters<typeof zodToJsonSchema>[0], name: string) =>
-  JSON.stringify(zodToJsonSchema(schema, { name, $refStrategy: 'none' }), null, 2) + '\n';
+/** Draft 7 (zod defaults to 2020-12) for broad editor support. */
+const render = (schema: z.ZodType, name: string) => {
+  const { $schema, ...definition } = z.toJSONSchema(schema, { target: 'draft-7' });
+  return JSON.stringify({ $ref: `#/definitions/${name}`, definitions: { [name]: definition }, $schema }, null, 2) + '\n';
+};
 
 const structureJson = render(ExerciseStructureSchema, 'Exercise');
 const textsJson = render(ExerciseTextsSchema, 'ExerciseTexts');

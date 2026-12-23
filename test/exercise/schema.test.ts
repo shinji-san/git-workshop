@@ -106,4 +106,10 @@ describe('ExerciseTextsSchema (one file per locale)', () => {
     expect(ExerciseTextsSchema.safeParse(texts({ vars: { 'bad-name': 'x' } })).success).toBe(false);
     expect(ExerciseTextsSchema.safeParse(texts({ goals: [] })).success).toBe(false);
   });
+
+  it('tells the author what is wrong with a var name', () => {
+    const issue = ExerciseTextsSchema.safeParse(texts({ vars: { 'bad-name': 'x' } })).error?.issues[0];
+    expect(issue?.path).toEqual(['vars', 'bad-name']);
+    expect(issue?.message).toBe('var names: letters, digits, underscore');
+  });
 });

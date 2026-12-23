@@ -80,7 +80,7 @@ export const ExerciseStructureSchema = z
   .object({
     schemaVersion: z.literal(2),
     /** Stable identity: a UUID, so progress survives renaming/retitling and chapter changes. */
-    id: z.string().uuid(),
+    id: z.uuid(),
     /** Dotted chapter number for ordering/display (e.g. "1.0", "1.1", "2.0"). */
     chapter: z.string().regex(/^\d+(\.\d+)*$/, 'chapter must be a dotted number like "1.0" or "2.1"'),
     /** Optional time budget in minutes; drives the status-bar timer. */
@@ -144,8 +144,11 @@ export const ExerciseTextsSchema = z
      * `${locale}` and `${lang}` are built in.
      */
     vars: z
-      .record(z.string().regex(VAR_NAME_RE, 'var names: letters, digits, underscore'), z.string())
-      .refine((v) => !BUILTIN_VARS.some((b) => b in v), { message: `vars ${BUILTIN_VARS.join('/')} are built in` })
+      .record(z.string().regex(VAR_NAME_RE, 'var names: letters, digits, underscore'), z.string(), {
+        // zod reports a bad key as "Invalid key in record" and nests the reason; surface the reason.
+        error: (issue) => (issue.code === 'invalid_key' ? issue.issues[0]?.message : undefined),
+      })
+      .refine((v) => !BUILTIN_VARS.some((b) => b in v), { error: `vars ${BUILTIN_VARS.join('/')} are built in` })
       .optional(),
     /** Keyed by step id of the structure. */
     steps: z.record(z.string().min(1), StepTextsSchema),

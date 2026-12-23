@@ -455,7 +455,7 @@ Run with the Node 22 toolchain on PATH (`export PATH="$HOME/.local/node22/bin:$P
 
 ## Known state / open points
 
-- **Pure core: fully implemented and tested** (`npm test` — currently 143 green: domain aggregate,
+- **Pure core: fully implemented and tested** (`npm test` — currently 144 green: domain aggregate,
   `ParticipantProgress`/`resumeAt`/unlock, pause/complete/unlock use cases, evaluators (incl.
   plumbing checks), layout, parsers (incl. objects/index/trace2), sandbox env, snapshot round-trip,
   schema validation (structure + texts), locale resolution, assertion catalogs, placeholders, the
