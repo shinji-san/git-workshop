@@ -43,6 +43,11 @@ class Cdp {
       this.pending.get(msg.id)?.(msg);
       this.pending.delete(msg.id);
     });
+    // Browser.close may drop the connection without a reply: do not wait for the timeout then.
+    socket.addEventListener('close', () => {
+      for (const settle of this.pending.values()) settle({ error: { message: 'connection closed' } });
+      this.pending.clear();
+    });
   }
 
   static connect(url: string): Promise<Cdp> {
@@ -154,8 +159,8 @@ async function run(app: ChildProcess): Promise<void> {
   if (!version.startsWith('git version')) throw new Error(`no git in the sandbox shell: ${JSON.stringify(answer)}`);
   if (process.platform === 'win32') {
     // The runner has a Git of its own: make sure the shell uses the bundled one. MSYS mounts the
-    // bundled toolchain as "/", a foreign Git would show up below /c/….
-    if (!/^\/(ucrt64|mingw64)\/bin\/git/.test(gitPath)) throw new Error(`shell uses a foreign git: ${gitPath}`);
+    // bundled toolchain as "/"; the portable app unpacks it below TEMP, which shows up as /tmp/….
+    if (!/^(\/tmp\/.+\/resources\/toolchain)?\/(ucrt64|mingw64)\/bin\/git(\.exe)?$/.test(gitPath)) throw new Error(`shell uses a foreign git: ${gitPath}`);
   }
   pass('git in the sandbox shell', `${version} (${gitPath})`);
 
