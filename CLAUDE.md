@@ -447,6 +447,8 @@ Run with the Node 22 toolchain on PATH (`export PATH="$HOME/.local/node22/bin:$P
   CI does this on Windows with the installed and the portable app: there is **no Windows machine for
   manual testing**, so this job is the only proof that the Windows build works. Screenshots are in the
   `windows-smoke` artifact. Not covered: native menus/dialogs, SmartScreen.
+  `release.yml` repeats the same steps with the files it releases (keep both workflows in sync); if
+  they fail, the release stays a draft.
 - After regenerating: `npm run schema:gen` rewrites `exercises/**/exercise.schema.json` (versioned).
 - `npm run clean:deep && npm ci` for a truly fresh dependency tree; if Electron's binary download was
   skipped or failed, re-run `npm run electron:fetch`.
