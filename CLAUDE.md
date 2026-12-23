@@ -53,7 +53,8 @@ src/
     main/               #   main.ts (windows, menu, export/about, theme, IPC),
                         #   SessionController.ts (session runtime: PTY, watcher, ticks, progress,
                         #   timer, unlock guard, locale), settings.ts (theme + locale + devTools +
-                        #   unlockAll), i18n.ts (main catalogs: menu/dialogs), composition.ts, Debounced.ts
+                        #   unlockAll), i18n.ts (main catalogs: menu/dialogs), composition.ts,
+                        #   toolchain.ts (paths inside the bundled Git for Windows), Debounced.ts
     preload/            #   thin contextBridge
     shared/             #   ipc-contract.ts (single source for Main↔Renderer), i18n/ui.ts (renderer catalogs)
     renderer-console/   #   xterm + task panel + status bar (timer); richtext.ts (safe formatter)
@@ -449,7 +450,7 @@ Run with the Node 22 toolchain on PATH (`export PATH="$HOME/.local/node22/bin:$P
 
 ## Known state / open points
 
-- **Pure core: fully implemented and tested** (`npm test` — currently 139 green: domain aggregate,
+- **Pure core: fully implemented and tested** (`npm test` — currently 143 green: domain aggregate,
   `ParticipantProgress`/`resumeAt`/unlock, pause/complete/unlock use cases, evaluators (incl.
   plumbing checks), layout, parsers (incl. objects/index/trace2), sandbox env, snapshot round-trip,
   schema validation (structure + texts), locale resolution, assertion catalogs, placeholders, the
@@ -464,7 +465,9 @@ Run with the Node 22 toolchain on PATH (`export PATH="$HOME/.local/node22/bin:$P
   previous lanes.
 - **Toolchain bundling:** fully automated (see README → Deployment — `build.win.extraResources` +
   `resolveToolchain()`): `dist:win` fetches Git for Windows Portable via `npm run vendor:win`
-  (download + 7-Zip extract into `vendor/git-portable/`, not in the repo). Override anytime via
+  (download + 7-Zip extract into `vendor/git-portable/`, not in the repo). Version and SHA-256 are
+  pinned in `scripts/fetch-git-portable.ts`; `npm audit`/Dependabot do **not** see this Git, so check
+  its security releases by hand and bump both together. Override anytime via
   `TOOLCHAIN_BIN`/`GIT_BIN`.
 - **esbuild** is pinned to `0.28.1` via an npm `override` (security advisory covered esbuild
   0.17.0–0.28.0). vite ≥ 7.3.7 already accepts `^0.28.0`, but electron-vite 5.0.0 still requires

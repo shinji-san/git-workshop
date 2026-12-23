@@ -472,7 +472,8 @@ Yes (Linux + Windows + macOS), with two caveats:
      downloads PortableGit (needs internet + **7-Zip** on the build machine) and extracts it to
      `vendor/git-portable/`. The build packs that as `extraResources` into `resources/toolchain/`;
      the app finds it automatically at runtime (`resolveToolchain()` in `main.ts`). Existing content
-     is skipped (`FORCE=1` forces a re-fetch); version/source/checksum via
+     is skipped, even an older version (`FORCE=1` replaces it). Version and SHA-256 are pinned in the
+     script; override version/source/checksum via
      `GIT_FOR_WINDOWS_VERSION`/`_TAG`/`_URL`/`_SHA256`. Offline you can also fill the folder manually
      (see `vendor/git-portable/README.md`). Runtime override anytime via `TOOLCHAIN_BIN`/`GIT_BIN`.
 

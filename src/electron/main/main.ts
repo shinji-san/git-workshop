@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import { composeApp, defaultExercisesRoot, defaultDataDir, AppConfig } from './composition';
 import { SessionController, SessionView } from './SessionController';
 import { exerciseFileSuffix } from './exerciseFileSuffix';
+import { bundledToolchain } from './toolchain';
 import { SettingsStore, ThemeSource, LocaleSource } from './settings';
 import { mainMessages, LANGUAGE_NAMES } from './i18n';
 import { uiMessages } from '../shared/i18n/ui';
@@ -36,12 +37,8 @@ function resolveToolchain(): { toolchainBin?: string; gitBin?: string; shellPath
     return { toolchainBin: process.env.TOOLCHAIN_BIN, gitBin: process.env.GIT_BIN, shellPath: defaultShell };
   }
   if (!isDev && process.platform === 'win32') {
-    const root = path.join(process.resourcesPath, 'toolchain');
-    const usrBin = path.join(root, 'usr', 'bin'); // bash, coreutils, vim
-    if (fs.existsSync(path.join(usrBin, 'bash.exe'))) {
-      const toolchainBin = [usrBin, path.join(root, 'mingw64', 'bin'), path.join(root, 'cmd')].join(path.delimiter);
-      return { toolchainBin, gitBin: path.join(root, 'mingw64', 'bin', 'git.exe'), shellPath: path.join(usrBin, 'bash.exe') };
-    }
+    const bundled = bundledToolchain(path.join(process.resourcesPath, 'toolchain'));
+    if (bundled) return bundled;
   }
   return { shellPath: defaultShell };
 }
