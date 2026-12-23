@@ -2,6 +2,8 @@
 #   verify  -> install (postinstall builds bundles+icon), regenerate bundles & schema,
 #              schema-drift check, unit tests, full type-check, build. Runs on ALL triggers.
 #   package -> per OS (Linux + Windows): build the distributables and upload them as artifacts.
+#              Windows only: install the result silently and work through an exercise in the
+#              installed and in the portable app (screenshots -> artifact windows-smoke).
 #              Skipped on pull requests (heavy) -> runs only on develop pushes / manual dispatch.
 #
 # Native modules (node-pty) can't be cross-compiled, so packaging runs on a matrix of the target
@@ -118,6 +120,43 @@ jobs:
 
       - name: Build distributables (${{ matrix.target }})
         run: npm run dist:${{ matrix.target }}
+
+      # The only place where the Windows package is ever started. Runs before the upload, so
+      # installers that do not work never become an artifact.
+      - name: Install silently (Windows)
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter '*Setup*.exe' | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited with code $($p.ExitCode)" }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Git-Workshop.exe' | Select-Object -First 1
+          if (-not $app) { throw 'installed app not found' }
+          "INSTALLED_APP=$($app.FullName)" >> $env:GITHUB_ENV
+
+      # `node` directly instead of `npm run smoke:packaged --`: PowerShell swallows the `--`.
+      - name: Smoke-test the installed app (Windows)
+        if: matrix.target == 'win'
+        timeout-minutes: 6
+        shell: pwsh
+        run: node --import tsx scripts/smoke-packaged.ts "$env:INSTALLED_APP" --shots smoke/installed
+
+      - name: Smoke-test the portable app (Windows)
+        if: matrix.target == 'win'
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          $portable = Get-ChildItem dist -Filter '*.exe' | Where-Object Name -NotLike '*Setup*' | Select-Object -First 1
+          node --import tsx scripts/smoke-packaged.ts $portable.FullName --shots smoke/portable
+
+      - name: Upload smoke-test screenshots (Windows)
+        if: matrix.target == 'win' && !cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-smoke
+          path: smoke/
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Upload installers
         uses: actions/upload-artifact@v6

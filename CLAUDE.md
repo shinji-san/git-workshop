@@ -76,6 +76,7 @@ scripts/
   clean.ts              #   removes build outputs + caches (npm run clean / clean:deep)
   fetch-git-portable.ts #   downloads Git for Windows Portable for the Windows build
   fetch-electron.ts     #   fetches the Electron binary (Electron ≥ 42 has no postinstall of its own)
+  smoke-packaged.ts     #   starts a packaged app and completes an exercise via CDP (CI: Windows)
 build/
   icon.svg              #   app-icon source (versioned; icon.png is generated, gitignored)
 test/                   # Vitest mirror of the core (+ a few infra/electron-pure tests)
@@ -442,6 +443,10 @@ Run with the Node 22 toolchain on PATH (`export PATH="$HOME/.local/node22/bin:$P
   container) — they don't need Electron.
 - `npm run dev` / `build` / `start` and `npm run typecheck` need a **desktop environment** and the
   native modules (Electron, node-pty).
+- `npm run smoke:packaged -- <executable>` starts a **packaged** app and completes an exercise in it.
+  CI does this on Windows with the installed and the portable app: there is **no Windows machine for
+  manual testing**, so this job is the only proof that the Windows build works. Screenshots are in the
+  `windows-smoke` artifact. Not covered: native menus/dialogs, SmartScreen.
 - After regenerating: `npm run schema:gen` rewrites `exercises/**/exercise.schema.json` (versioned).
 - `npm run clean:deep && npm ci` for a truly fresh dependency tree; if Electron's binary download was
   skipped or failed, re-run `npm run electron:fetch`.

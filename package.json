@@ -29,6 +29,7 @@
     "icon:gen": "tsx scripts/generate-icon.ts",
     "vendor:win": "tsx scripts/fetch-git-portable.ts",
     "electron:fetch": "tsx scripts/fetch-electron.ts",
+    "smoke:packaged": "tsx scripts/smoke-packaged.ts",
     "postinstall": "tsx scripts/generate-bundles.ts && tsx scripts/generate-icon.ts && tsx scripts/fetch-electron.ts",
     "dist:linux": "npm run icon:gen && npm run bundles:gen && electron-vite build && electron-builder --linux --publish never",
     "dist:win": "npm run vendor:win && npm run icon:gen && npm run bundles:gen && electron-vite build && electron-builder --win --publish never"

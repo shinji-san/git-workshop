@@ -125,6 +125,7 @@ npm run dev          # launch the app (needs a desktop environment)
 | `npm run icon:gen`             | Rasterize `build/icon.svg` → `build/icon.png` (for the `dist:*` builds).                                                                                  |
 | `npm run unlock:gen -- "CODE"` | Print the `unlock:` block (salted hash) for a gated exercise.                                                                                             |
 | `npm run electron:fetch`       | Fetch the Electron binary into `node_modules/electron/dist` (idempotent; last `postinstall` step, Electron ≥ 42 has none of its own). Skip with `ELECTRON_SKIP_BINARY_DOWNLOAD=1`. |
+| `npm run smoke:packaged -- <exe>` | Start a **packaged** app and work through one exercise automatically (own temp HOME). CI runs it on Windows against the installed and the portable app. |
 | `npm run dev`                  | Start the app via electron-vite (hot reload).                                                                                                             |
 | `npm run build`                | Build main/preload/renderer into `out/`.                                                                                                                  |
 | `npm run start` / `preview`    | Start the built artifacts.                                                                                                                                |
@@ -514,7 +515,7 @@ src/
   infrastructure/  # adapters: git (runner/inspector/parsers), sandbox, exercise repo, progress store
   electron/        # desktop shell: main (windows/menu/IPC), preload, renderer-console, renderer-graph
 exercises/         # exercise packages (exercise.yaml + bundle.yaml + generated schema/.bundle)
-scripts/           # generate-schema, generate-bundles, generate-icon, gen-unlock, clean, fetch-git-portable
+scripts/           # generate-schema, generate-bundles, generate-icon, gen-unlock, clean, fetch-git-portable, smoke-packaged
 test/              # Vitest mirror of the core
 ```
 
