@@ -1,6 +1,7 @@
 # Release pipeline — triggered by pushing a version tag (e.g. v0.1.0).
 # Builds the Linux + Windows installers (version taken from the tag, no commit needed), attaches
-# them plus a combined SHA256SUMS.txt to a GitHub Release, then publishes it.
+# them plus a combined SHA256SUMS.txt to a GitHub Release, then publishes it. The Windows app is
+# installed and smoke-tested first; if that fails, nothing is published.
 #
 # Uses the built-in GITHUB_TOKEN (contents: write) — no personal access token needed, works on a
 # free account. Release assets are free (up to 2 GB each). Everything goes through the `gh` CLI
@@ -101,6 +102,44 @@ jobs:
 
       - name: Build distributables (${{ matrix.target }})
         run: npm run dist:${{ matrix.target }}
+
+      # Same steps as in ci.yml (keep them in sync), here against the files that get released. Runs
+      # before the upload: if it fails, `publish` is skipped and the release stays a draft.
+      - name: Install silently (Windows)
+        if: matrix.target == 'win'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter '*Setup*.exe' | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exited with code $($p.ExitCode)" }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Git-Workshop.exe' | Select-Object -First 1
+          if (-not $app) { throw 'installed app not found' }
+          "INSTALLED_APP=$($app.FullName)" >> $env:GITHUB_ENV
+
+      # `node` directly instead of `npm run smoke:packaged --`: PowerShell swallows the `--`.
+      - name: Smoke-test the installed app (Windows)
+        if: matrix.target == 'win'
+        timeout-minutes: 6
+        shell: pwsh
+        run: node --import tsx scripts/smoke-packaged.ts "$env:INSTALLED_APP" --shots smoke/installed
+
+      - name: Smoke-test the portable app (Windows)
+        if: matrix.target == 'win'
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          $portable = Get-ChildItem dist -Filter '*.exe' | Where-Object Name -NotLike '*Setup*' | Select-Object -First 1
+          node --import tsx scripts/smoke-packaged.ts $portable.FullName --shots smoke/portable
+
+      - name: Upload smoke-test screenshots (Windows)
+        if: matrix.target == 'win' && !cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-smoke
+          path: smoke/
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true # a re-run after a failure uploads them again
 
       - name: Upload installers to the release
         shell: bash
